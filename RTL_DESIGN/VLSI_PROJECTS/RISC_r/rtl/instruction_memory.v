@@ -66,6 +66,12 @@ module instruction_memory(
         mem[13] = 8'ha9 ;
         mem[12] = 8'h33 ;
         
+        // load word 
+        mem[19] = 8'h00 ;
+        mem[18] = 8'h10 ; 
+        mem[17] = 8'h20 ; 
+        mem[16] = 8'h83 ;
+        
     end
     
     end

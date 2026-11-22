@@ -24,7 +24,9 @@ module control_unit(
     input reset ,
     input [ 31 : 0 ] instruction_to_cu,
     output reg write_reg ,
+    output reg lw, 
     output reg [ 5 : 0 ]alu_control  
+    
     );
     
     wire [ 6 : 0 ] funct7 ; 
@@ -113,5 +115,30 @@ module control_unit(
       endcase
       
      end
-   end
+     
+     /////////////////////////////////////////////////////
+     /////////I - type instrucion ////////////////////////
+     /////////////////////////////////////////////////////
+     
+     
+     if( opcode ==  7'b000_0011)
+     begin
+     write_reg = 1'b1 ;
+     lw = 1'b1 ; 
+     case(funct3)
+     3'b000 :
+        alu_control = 6'b001_011 ; // load byte      
+     3'b001 : 
+        alu_control = 6'b001_100 ; // load half word 
+     3'b010 :
+        alu_control = 6'b001_101 ; // load word 
+     3'b100 :
+        alu_control = 6'b001_110 ; // load byte unsigned     
+     3'b101 :
+        alu_control = 6'b001_111 ; // load half word unsigned 
+     default:
+        alu_control = 6'b000_000 ; // defult 
+     endcase
+     end
+     end
 endmodule

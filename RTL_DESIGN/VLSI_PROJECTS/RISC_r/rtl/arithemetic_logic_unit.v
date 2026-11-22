@@ -23,8 +23,10 @@
 module arithemetic_logic_unit(
     input [ 31 : 0 ] src1 , 
     input [ 31 : 0 ] src2 , 
+    input [ 31 : 0 ] imm_data , 
     input [ 5 : 0 ]alu_control , 
-    output reg [ 31 : 0 ] result 
+    output reg [ 31 : 0 ] result ,
+    output reg [ 31 : 0 ] dm_addr
     );
     
     always@ ( * ) 
@@ -80,6 +82,9 @@ module arithemetic_logic_unit(
                 begin 
                     result = src1 & src2 ; // and operation 
                 end
+                
+                6'b001_101 :
+                    dm_addr = src1 + imm_data ; // immedite value address in DM
                 
                 default :
                     result = 32'b0 ;

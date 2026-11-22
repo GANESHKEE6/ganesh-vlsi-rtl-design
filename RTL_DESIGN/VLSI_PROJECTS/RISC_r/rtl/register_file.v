@@ -24,10 +24,12 @@ module register_file(
     input clk , 
     input reset , 
     input write_reg ,
+    input lw ,
     input [ 4 : 0 ] rs2 , 
     input [ 4 : 0 ]rs1 , 
     input [ 4 : 0 ] rd ,
     input[ 31 : 0 ]data_in ,
+    input [ 31 : 0 ] data_from_dm ,
     output [ 31 : 0 ] read_data_1  ,
     output  [ 31 : 0 ] read_data_2 
 
@@ -49,7 +51,9 @@ module register_file(
         else
         begin 
             if( write_reg )
-                mem[rd] = data_in ; 
+                mem[rd] <= data_in ; 
+            else if ( write_reg  == 1'b1 && lw == 1'b1 ) 
+                mem[rd] <= data_from_dm ; 
         end
     end
     

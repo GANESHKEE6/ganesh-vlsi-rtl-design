@@ -29,6 +29,7 @@ module r_type_top(
     wire [ 31 : 0 ] instruction_code_to_cu ;
     wire [ 31 : 0 ] instruction_code_to_dpu ;
     wire write_reg ;
+    wire lw ;
     wire [5 : 0 ] alu_control ;
     
     
@@ -51,6 +52,7 @@ module r_type_top(
         .reset(reset),
         .instruction_to_cu(instruction_code_to_cu),
         .write_reg(write_reg),
+        .lw(lw),
         .alu_control(alu_control)
     );
     
@@ -59,6 +61,7 @@ module r_type_top(
         .reset(reset),
         .instruction_code(instruction_code_to_dpu),
         .write_reg(write_reg),
+        .lw(lw),
         .alu_control(alu_control)
     );
         
