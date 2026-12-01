@@ -38,21 +38,23 @@ module control_unit(
     assign opcode = instruction_to_cu [ 6 : 0 ] ;
     
     
-    always@(reset)
-        begin 
-            if(reset)
-                alu_control = 6'b000_000 ; 
-        end
+  
     always @ ( * )
     begin 
         /////////////////////////////////////
         //////////R- type instructios////////
         ///////////////////////////////////// 
-        
-        if ( opcode == 7'b0110011 )
+        if(reset )
+        begin 
+            alu_control = 6'b000_000 ;
+            write_reg  = 1'b0 ; 
+            lw = 1'b0 ;
+        end
+        else if ( opcode == 7'b0110011 )
         begin 
         
         write_reg = 1'b1 ;
+        lw = 1'b0 ;
             
         case ( funct3 )
         
@@ -94,7 +96,7 @@ module control_unit(
         begin 
             if ( funct7 == 0 )
                 alu_control = 6'b000_111 ; // shift right logical 
-            else if ( funct7 == 64 )
+            else if ( funct7 == 7'b010_0000 )
                 alu_control = 6'b001_000 ; // shift right arithemetic 
         end
         
@@ -111,7 +113,10 @@ module control_unit(
             if ( funct7 == 0 ) 
                 alu_control = 6'b001_010 ; // and operation  operation 
         end
-        
+        default :
+            begin 
+                alu_control = 6'b000_000 ;
+            end
       endcase
       
      end
@@ -120,25 +125,68 @@ module control_unit(
      /////////I - type instrucion ////////////////////////
      /////////////////////////////////////////////////////
      
+     /////////////////////////////////////////////////////
+     //////////// I - TYPE ARITHMETIC AND LOCICAL ////////
+     else if( opcode == 7'b001_0011)
+     begin
+     write_reg = 1'b1 ;
+     case(funct3)
      
-     if( opcode ==  7'b000_0011)
+     3'b000:
+        alu_control = 6'b001_011 ; // AddI 
+     3'b010:
+        alu_control = 6'b001_100 ; //SLTI
+     3'b011:
+        alu_control = 6'b001_101 ; //SLTIU
+     3'b100:
+        alu_control = 6'b001_110 ; // XORI
+     3'b110:
+        alu_control = 6'b001_111 ; //ORI
+     3'b111:
+        alu_control = 6'b010_000 ; // ANDI
+     3'b001:
+        alu_control = 6'b010_001 ; // SLLI
+     3'b101:
+        begin 
+            if(funct7 == 7'b0000_000)
+                alu_control = 6'b010_010 ; // SRLI
+            else if(funct7 == 7'b0100_000)
+                alu_control = 7'b010_011 ; // SRAI
+        end
+     default : 
+        begin 
+            alu_control = 6'b000_000 ; // default 
+        end
+        
+     endcase 
+     
+     end
+     
+     ////////I - type load instruction /////////
+     else if( opcode ==  7'b000_0011)
      begin
      write_reg = 1'b1 ;
      lw = 1'b1 ; 
      case(funct3)
      3'b000 :
-        alu_control = 6'b001_011 ; // load byte      
+        alu_control = 6'b010_100 ; // load byte      
      3'b001 : 
-        alu_control = 6'b001_100 ; // load half word 
+        alu_control = 6'b010_101 ; // load half word 
      3'b010 :
-        alu_control = 6'b001_101 ; // load word 
+        alu_control = 6'b010_110 ; // load word 
      3'b100 :
-        alu_control = 6'b001_110 ; // load byte unsigned     
+        alu_control = 6'b010_111 ; // load byte unsigned     
      3'b101 :
-        alu_control = 6'b001_111 ; // load half word unsigned 
+        alu_control = 6'b011_000 ; // load half word unsigned 
      default:
-        alu_control = 6'b000_000 ; // defult 
+        begin 
+         alu_control = 6'b000_000 ; // defult 
+        end
+        
      endcase
+     
      end
-     end
+     
+  end
+  
 endmodule

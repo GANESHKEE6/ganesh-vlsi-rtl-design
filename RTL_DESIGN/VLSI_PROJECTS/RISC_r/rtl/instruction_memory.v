@@ -39,39 +39,47 @@ module instruction_memory(
     
     if ( reset == 1 ) 
     begin 
-        // setting 32 - bit add instruction
-        // 0x_00_20_81_b3
+        
+        //LW x1, 1(x0)
         mem[3] = 8'h00 ;
-        mem[2] = 8'h20 ; 
-        mem[1] = 8'h81 ;
-        mem[0] = 8'hb3 ;
+        mem[2] = 8'h10 ; 
+        mem[1] = 8'h20 ;
+        mem[0] = 8'h83 ;
         
+        //LW x2, 2(x0)
+        mem[7] = 8'h00 ;
+        mem[6] = 8'h20 ;
+        mem[5] = 8'h21 ;
+        mem[4] = 8'h03 ;
         
-        //setting 32 - bit sub instruction 
-        
-        mem[7] = 8'h40 ;
-        mem[6] = 8'h42 ;
-        mem[5] = 8'h03 ;
-        mem[4] = 8'h33 ;
-        
-        //set less than
+        //ADD x3, x1, x2
         mem[11] = 8'h00 ;
-        mem[10] = 8'h74 ;
-        mem[9] = 8'h14 ;
+        mem[10] = 8'h20 ;
+        mem[9] = 8'h81;
         mem[8] = 8'hb3 ;
         
-        //xor
-        mem[15] = 8'h01 ;
-        mem[14] = 8'h08 ;
-        mem[13] = 8'ha9 ;
-        mem[12] = 8'h33 ;
+        // Instruction 4: ADDI x4, x1, 5
+        mem[15] = 8'h00;
+        mem[14] = 8'h50;
+        mem[13] = 8'h82;
+        mem[12] = 8'h13;
+
+
+        // Instruction 5: XORI x5, x2, 0x00F
+        mem[19] = 8'h00;
+        mem[18] = 8'hF1;
+        mem[17] = 8'h42;
+        mem[16] = 8'h93;
+
+
+        // Instruction 6: ANDI x6, x3, 0x0FF
+        mem[23] = 8'h0F;
+        mem[22] = 8'hF1;
+        mem[21] = 8'hF3;
+        mem[20] = 8'h13;
         
-        // load word 
-        mem[19] = 8'h00 ;
-        mem[18] = 8'h10 ; 
-        mem[17] = 8'h20 ; 
-        mem[16] = 8'h83 ;
         
+                
     end
     
     end

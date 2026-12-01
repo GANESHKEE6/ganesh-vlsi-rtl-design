@@ -48,12 +48,12 @@ module register_file(
             for( i = 0 ; i < 32 ; i = i + 1 )
                 mem[ i ] <= i + 1 ; 
         end
-        else
-        begin 
-            if( write_reg )
+        else if( write_reg)
+        begin   
+            if(lw)
+                mem[rd] <=data_from_dm ;
+            else
                 mem[rd] <= data_in ; 
-            else if ( write_reg  == 1'b1 && lw == 1'b1 ) 
-                mem[rd] <= data_from_dm ; 
         end
     end
     

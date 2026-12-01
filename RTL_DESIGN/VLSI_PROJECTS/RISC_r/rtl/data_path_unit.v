@@ -32,6 +32,7 @@ module data_path_unit(
     wire [4:0] rs2 ;
     wire [4:0] rs1 ;
     wire [4:0] rd ;
+    wire [ 4 : 0 ] shamt ;
     wire [ 11 : 0 ] imm_value_wire  ;
     wire [ 31 : 0 ] reg_to_alu_data1 ;
     wire [ 31 : 0 ] reg_to_alu_data2 ;
@@ -42,6 +43,7 @@ module data_path_unit(
     
     assign rs1 = instruction_code[19:15];
     assign rs2 = instruction_code[24:20];
+    assign shamt = instruction_code[24:20];
     assign rd = instruction_code[11:7];
     assign imm_value_wire = instruction_code[31 : 20 ] ;
     
@@ -51,6 +53,7 @@ module data_path_unit(
     arithemetic_logic_unit ALU(
         .src1(reg_to_alu_data1),
         .src2(reg_to_alu_data2),
+        .shamt(shamt),
         .imm_data(imm_data),
         .alu_control(alu_control),
         .result( data_out_from_alu),
@@ -61,6 +64,7 @@ module data_path_unit(
         .clk(clk),
         .reset(reset),
         .write_reg(write_reg),
+        .lw(lw),
         .rs2(rs2),
         .rs1(rs1),
         .rd(rd),

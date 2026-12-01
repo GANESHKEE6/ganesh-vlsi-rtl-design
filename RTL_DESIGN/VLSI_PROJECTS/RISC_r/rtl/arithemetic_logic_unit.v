@@ -23,6 +23,7 @@
 module arithemetic_logic_unit(
     input [ 31 : 0 ] src1 , 
     input [ 31 : 0 ] src2 , 
+    input [ 4 : 0 ] shamt ,
     input [ 31 : 0 ] imm_data , 
     input [ 5 : 0 ]alu_control , 
     output reg [ 31 : 0 ] result ,
@@ -50,12 +51,12 @@ module arithemetic_logic_unit(
                 
                 6'b000_100 : 
                 begin 
-                    result = ( src1 < src2 ) ? 1 : 0 ;  //set less than 
+                    result = ( src1 < src2 ) ? 32'b1 : 32'b0 ;  //set less than 
                 end 
                 
                 6'b000_101 :
                 begin
-                    // set less than unsigned 
+                    result = ( src1 < src2 ) ? 32'b1 : 32'b0 ;// set less than unsigned 
                 end
                 
                 6'b000_110 :
@@ -83,9 +84,26 @@ module arithemetic_logic_unit(
                     result = src1 & src2 ; // and operation 
                 end
                 
+                6'b001_011 :
+                    result = src1 + imm_data ; // add immediate 
+                6'b001_100 :
+                    result = ( $signed(src1) < $signed(imm_data) ) ? 32'b1 : 32'b0 ; // slt immediate
                 6'b001_101 :
-                    dm_addr = src1 + imm_data ; // immedite value address in DM
-                
+                    result = ( src1 < imm_data ) ? 32'b1 : 32'b0 ; // sltu immediate 
+                6'b001_110 :
+                    result = src1 ^ imm_data ; // exor immediate
+                6'b001_111 :
+                    result = src1 | imm_data ; // or immediate 
+                6'b010_000 :
+                    result = src1 & imm_data ; // and immediate 
+                6'b010_001 :
+                    result = src1 << shamt ; // slli
+                6'b010_010 :
+                    result = src1 >> shamt ; // srli
+                6'b010_011 :
+                    result = $signed(src1) >>> shamt ; // srai
+                6'b010_110 :
+                    dm_addr = src1 + imm_data ;
                 default :
                     result = 32'b0 ;
                     
