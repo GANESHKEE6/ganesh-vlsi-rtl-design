@@ -25,6 +25,7 @@ module arithemetic_logic_unit(
     input [ 31 : 0 ] src2 , 
     input [ 4 : 0 ] shamt ,
     input [ 31 : 0 ] imm_data , 
+    input [ 31 : 0 ] imm_s ,
     input [ 5 : 0 ]alu_control , 
     output reg [ 31 : 0 ] result ,
     output reg [ 31 : 0 ] dm_addr
@@ -32,6 +33,8 @@ module arithemetic_logic_unit(
     
     always@ ( * ) 
         begin 
+            result = 32'b0 ;
+            dm_addr = 32'b0 ;
             case ( alu_control ) 
             
                 6'b000_001 :
@@ -51,7 +54,7 @@ module arithemetic_logic_unit(
                 
                 6'b000_100 : 
                 begin 
-                    result = ( src1 < src2 ) ? 32'b1 : 32'b0 ;  //set less than 
+                    result = ( $signed(src1) < $signed(src2) ) ? 32'b1 : 32'b0 ;  //set less than 
                 end 
                 
                 6'b000_101 :
@@ -104,10 +107,14 @@ module arithemetic_logic_unit(
                     result = $signed(src1) >>> shamt ; // srai
                 6'b010_110 :
                     dm_addr = src1 + imm_data ;
+                6'b011_001 : 
+                    dm_addr = src1 + imm_s  ; // sb
+                6'b011_010 :
+                    dm_addr = src1 + imm_s ; // sh 
+                6'b011_011 :
+                    dm_addr = src1 + imm_s ; // sw 
                 default :
                     result = 32'b0 ;
-                    
-                
               endcase 
            end
            

@@ -40,46 +40,61 @@ module instruction_memory(
     if ( reset == 1 ) 
     begin 
         
-        //LW x1, 1(x0)
-        mem[3] = 8'h00 ;
-        mem[2] = 8'h10 ; 
-        mem[1] = 8'h20 ;
-        mem[0] = 8'h83 ;
-        
-        //LW x2, 2(x0)
-        mem[7] = 8'h00 ;
-        mem[6] = 8'h20 ;
-        mem[5] = 8'h21 ;
-        mem[4] = 8'h03 ;
-        
-        //ADD x3, x1, x2
-        mem[11] = 8'h00 ;
-        mem[10] = 8'h20 ;
-        mem[9] = 8'h81;
-        mem[8] = 8'hb3 ;
-        
-        // Instruction 4: ADDI x4, x1, 5
-        mem[15] = 8'h00;
-        mem[14] = 8'h50;
-        mem[13] = 8'h82;
-        mem[12] = 8'h13;
+    // ADDI x5, x0, 5
+mem[0]  = 8'h93;
+mem[1]  = 8'h02;
+mem[2]  = 8'h50;
+mem[3]  = 8'h00;
 
+// ADDI x6, x0, 10
+mem[4]  = 8'h13;
+mem[5]  = 8'h03;
+mem[6]  = 8'hA0;
+mem[7]  = 8'h00;
 
-        // Instruction 5: XORI x5, x2, 0x00F
-        mem[19] = 8'h00;
-        mem[18] = 8'hF1;
-        mem[17] = 8'h42;
-        mem[16] = 8'h93;
+// ADD x7, x5, x6
+mem[8]  = 8'hB3;
+mem[9]  = 8'h83;
+mem[10] = 8'h62;
+mem[11] = 8'h00;
 
+// ADD x8, x5, x6
+mem[12] = 8'h33;
+mem[13] = 8'h84;
+mem[14] = 8'h62;
+mem[15] = 8'h00;
 
-        // Instruction 6: ANDI x6, x3, 0x0FF
-        mem[23] = 8'h0F;
-        mem[22] = 8'hF1;
-        mem[21] = 8'hF3;
-        mem[20] = 8'h13;
+// SUB x8, x7, x8
+mem[16] = 8'h33;
+mem[17] = 8'h84;
+mem[18] = 8'h83;
+mem[19] = 8'h40;
+
+// SW x5, 0(x0)
+mem[20] = 8'h23;
+mem[21] = 8'h20;
+mem[22] = 8'h50;
+mem[23] = 8'h00;
+
+// SW x6, 4(x0)
+mem[24] = 8'h23;
+mem[25] = 8'h22;
+mem[26] = 8'h60;
+mem[27] = 8'h00;
+
+// SW x7, 8(x0)
+mem[28] = 8'h23;
+mem[29] = 8'h24;
+mem[30] = 8'h70;
+mem[31] = 8'h00;
+
+// SW x8, 12(x0)
+mem[32] = 8'h23;
+mem[33] = 8'h26;
+mem[34] = 8'h80;
+mem[35] = 8'h00;
         
         
-                
     end
     
     end

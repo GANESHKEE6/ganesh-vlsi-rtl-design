@@ -24,8 +24,8 @@ module control_unit(
     input reset ,
     input [ 31 : 0 ] instruction_to_cu,
     output reg write_reg ,
-    output reg lw, 
-    output reg [ 5 : 0 ]alu_control  
+    output reg lw, sw ,
+    output reg [ 5 : 0 ] alu_control  
     
     );
     
@@ -41,6 +41,11 @@ module control_unit(
   
     always @ ( * )
     begin 
+    
+        alu_control = 6'b000_000 ;
+        write_reg = 1'b0 ;
+        lw= 1'b0 ;
+        sw = 1'b0;
         /////////////////////////////////////
         //////////R- type instructios////////
         ///////////////////////////////////// 
@@ -49,6 +54,7 @@ module control_unit(
             alu_control = 6'b000_000 ;
             write_reg  = 1'b0 ; 
             lw = 1'b0 ;
+            sw = 1'b0;
         end
         else if ( opcode == 7'b0110011 )
         begin 
@@ -187,6 +193,27 @@ module control_unit(
      
      end
      
-  end
+     //////////////////////////////////////////////////////////
+     /////////////////S - TYPE INSTRUCTION/////////////////////
+     //////////////////////////////////////////////////////////
+     
+     else if ( opcode == 7'b010_0011)
+     begin  
+     write_reg = 1'b0 ;
+     sw = 1'b1 ; 
+     case(funct3)
+     3'b000 :
+         alu_control = 6'b011_001 ; // sb
+     3'b001 :  
+        alu_control = 6'b011_010 ; // sh 
+     3'b010 : 
+        alu_control = 6'b011_011 ; // sw
+     default :
+        sw = 1'b0 ; 
+     endcase
+     end
+     end
+     
+     
   
 endmodule
