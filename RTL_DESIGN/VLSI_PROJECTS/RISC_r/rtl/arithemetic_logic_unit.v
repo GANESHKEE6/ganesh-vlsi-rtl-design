@@ -113,6 +113,18 @@ module arithemetic_logic_unit(
                     dm_addr = src1 + imm_s ; // sh 
                 6'b011_011 :
                     dm_addr = src1 + imm_s ; // sw 
+                6'b011_100 :
+                    result = ( src1 == src2 ) ? 32'b1 : 32'b0 ; // BEQ 
+                6'b011_101 :
+                    result = ( src1 != src2 ) ? 32'b1 : 32'b0 ; // BNEQ
+                6'b011_110 : 
+                    result = ($signed(src1) < $signed(src2)) ? 32'b1 : 32'b0 ; //BLT
+                6'b011_111 :                                                                                                                  
+                    result =  ( $signed(src1) >= $signed(src2) ) ? 32'b1 : 32'b0 ;//BGE
+                6'b100_000 :
+                    result = ( src1 < src2 ) ? 32'b1 : 32'b0 ; // BLTU
+                6'b100_001 : 
+                    result = ( src1 >= src2 ) ? 32'b1 : 32'b0 ; //BGEU
                 default :
                     result = 32'b0 ;
               endcase 

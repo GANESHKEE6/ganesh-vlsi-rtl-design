@@ -25,6 +25,7 @@ module control_unit(
     input [ 31 : 0 ] instruction_to_cu,
     output reg write_reg ,
     output reg lw, sw ,
+    output reg beq , bneq , blt , bge , bltu , bgeu ,
     output reg [ 5 : 0 ] alu_control  
     
     );
@@ -46,6 +47,12 @@ module control_unit(
         write_reg = 1'b0 ;
         lw= 1'b0 ;
         sw = 1'b0;
+        beq = 1'b0 ; 
+        bneq = 1'b0 ;
+        blt = 1'b0 ; 
+        bge = 1'b0 ;
+        bltu = 1'b0 ; 
+        bgeu = 1'b0 ;
         /////////////////////////////////////
         //////////R- type instructios////////
         ///////////////////////////////////// 
@@ -211,6 +218,86 @@ module control_unit(
      default :
         sw = 1'b0 ; 
      endcase
+     end
+     
+     ////////////////////////////////////////////////////////////
+     //////////////////B - TYPE CONTROL SIGNAL //////////////////
+     ////////////////////////////////////////////////////////////
+     
+     else if( opcode == 7'b1100011)
+     begin
+      
+     case(funct3)
+     
+     3'b000 :// BEQ 
+     begin 
+        alu_control = 6'b011_100 ;
+        beq = 1'b1 ; 
+        bneq = 1'b0 ;
+        blt = 1'b0 ; 
+        bge = 1'b0 ;
+        bltu = 1'b0 ; 
+        bgeu = 1'b0 ;
+     end
+         
+     3'b001 : // BNEQ
+     begin
+     alu_control = 6'b011_101 ;  
+     beq = 1'b0 ; 
+     bneq = 1'b1 ;
+     blt = 1'b0 ; 
+     bge = 1'b0 ;
+     bltu = 1'b0 ; 
+     bgeu = 1'b0 ;
+     end
+     
+     3'b100 : 
+     begin
+     alu_control = 6'b011_110 ; // BLT 
+     beq = 1'b0 ; 
+     bneq = 1'b0 ;
+     blt = 1'b1 ; 
+     bge = 1'b0 ;
+     bltu = 1'b0 ; 
+     bgeu = 1'b0 ;
+     end
+     
+     3'b101 :
+     begin
+     alu_control = 6'b011_111 ; // BGE
+     beq = 1'b0 ; 
+     bneq = 1'b0 ;
+     blt = 1'b0 ; 
+     bge = 1'b1 ;
+     bltu = 1'b0 ; 
+     bgeu = 1'b0 ;
+     end
+     
+     
+     3'b110 :  // BLTU  
+     begin 
+     alu_control = 6'b100_000 ;
+     beq = 1'b0; 
+     bneq = 1'b0;
+     blt = 1'b0; 
+     bge = 1'b0;
+     bltu = 1'b1; 
+     bgeu = 1'b0;
+     end
+     
+     3'b111 :
+     begin
+     alu_control = 6'b100_001 ; // BGEU 
+     beq = 1'b0; 
+     bneq = 1'b0;
+     blt = 1'b0; 
+     bge = 1'b0;
+     bltu = 1'b0; 
+     bgeu = 1'b1;
+     end
+     
+     default : alu_control = 6'b000_000 ; 
+     endcase 
      end
      end
      

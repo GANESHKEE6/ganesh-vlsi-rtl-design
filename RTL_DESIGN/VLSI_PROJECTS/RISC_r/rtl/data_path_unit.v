@@ -26,7 +26,15 @@ module data_path_unit(
     input [ 31 : 0 ] instruction_code ,
     input write_reg ,
     input lw , sw ,
-    input [ 5 : 0 ] alu_control 
+    input beq_c , bneq_c , blt_c , bge_c , bltu_c , bgeu_c , 
+    input [ 5 : 0 ] alu_control ,
+    output  beq_out ,
+    output  bneq_out , 
+    output  blt_out , 
+    output  bge_out , 
+    output  bltu_out ,
+    output  bgeu_out , 
+    output [ 31 : 0 ] branch_imm_addr  // sign extended immediate address for branch instruction
     );
     
     wire [4:0] rs2 ;
@@ -53,6 +61,16 @@ module data_path_unit(
     
     assign imm_data = { { 20 { instruction_code[31]}},instruction_code[ 31 : 20] } ;
     assign imm_s = { { 20 { instruction_code[31]}} , instruction_code[31 : 25 ] , instruction_code[11:7]};
+    assign branch_imm_addr =
+    {{19{instruction_code[31]}}, instruction_code[31], instruction_code[7], instruction_code[30:25], instruction_code[11:8], 1'b0 };
+    
+    assign beq_out  = ( data_out_from_alu == 1 && beq_c == 1 ) ? 1'b1 : 1'b0 ;
+    assign bneq_out = ( data_out_from_alu == 1 && bneq_c == 1 ) ? 1'b1 : 1'b0 ; 
+    assign blt_out = ( data_out_from_alu == 1 && blt_c == 1 ) ? 1'b1 : 1'b0 ;
+    assign bge_out = ( data_out_from_alu == 1 && bge_c == 1 ) ? 1'b1 : 1'b0 ; 
+    assign bltu_out = ( data_out_from_alu == 1 && bltu_c == 1 ) ? 1'b1 : 1'b0 ;
+    assign bgeu_out = ( data_out_from_alu == 1 && bgeu_c == 1 ) ? 1'b1 : 1'b0 ; 
+    
     
     arithemetic_logic_unit ALU(
         .src1(reg_to_alu_data1),

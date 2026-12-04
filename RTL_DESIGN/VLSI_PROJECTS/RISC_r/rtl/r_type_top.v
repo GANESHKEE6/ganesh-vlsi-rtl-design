@@ -32,6 +32,19 @@ module r_type_top(
     wire lw ;
     wire sw ;
     wire [5 : 0 ] alu_control ;
+    wire beq_if;
+    wire bneq_if ;
+    wire blt_if ; 
+    wire bge_if ;
+    wire bltu_if ; 
+    wire bgeu_if ; 
+    wire beq_cu;
+    wire bneq_cu ;
+    wire blt_cu ; 
+    wire bge_cu ;
+    wire bltu_cu ; 
+    wire bgeu_cu ; 
+    wire [31 : 0 ] imm_target_w ;
     
     
     
@@ -47,6 +60,13 @@ module r_type_top(
     instruction_fetch_unit IFU(
         .clk(clk),
         .reset(reset),
+        .beq(beq_if),
+        .bneq(bneq_if),
+        .blt(blt_if),
+        .bge(bge_if),
+        .bltu(bltu_if),
+        .bgeu(bgeu_if),
+        .imm_addr(imm_target_w),
         .pc(pc)
     );
     
@@ -56,6 +76,12 @@ module r_type_top(
         .write_reg(write_reg),
         .lw(lw),
         .sw(sw),
+        .beq(beq_cu),
+        .bneq(bneq_cu),
+        .blt(blt_cu),
+        .bge(bge_cu),
+        .bltu(bltu_cu),
+        .bgeu(bgeu_cu),
         .alu_control(alu_control)
     );
     
@@ -66,7 +92,21 @@ module r_type_top(
         .write_reg(write_reg),
         .lw(lw),
         .sw(sw),
-        .alu_control(alu_control)
+        .beq_c(beq_cu),
+        .bneq_c(bneq_cu),
+        .blt_c(blt_cu),
+        .bge_c(bge_cu),
+        .bltu_c(bltu_cu),
+        .bgeu_c(bgeu_cu),
+        .alu_control(alu_control),
+        .beq_out(beq_if),
+        .bneq_out(bneq_if),
+        .blt_out(blt_if),
+        .bge_out(bge_if),
+        .bltu_out(bltu_if),
+        .bgeu_out(bgeu_if),
+        .branch_imm_addr(imm_target_w)
+        
     );
         
 endmodule
