@@ -44,8 +44,13 @@ module r_type_top(
     wire bge_cu ;
     wire bltu_cu ; 
     wire bgeu_cu ; 
+    wire lui ;
+    wire auipc ;
+    wire [31 : 0 ] pc_dpu ;
     wire [31 : 0 ] imm_target_w ;
-    
+    wire jal_com_w ;
+    wire jalr_com_w ;
+    wire [ 31 : 0 ] jump_pc_w ;
     
     
     
@@ -66,8 +71,12 @@ module r_type_top(
         .bge(bge_if),
         .bltu(bltu_if),
         .bgeu(bgeu_if),
+        .jal(jal_com_w),
+        .jalr(jalr_com_w),
         .imm_addr(imm_target_w),
-        .pc(pc)
+        .jump_imm(jump_pc_w),
+        .pc(pc) ,
+        .pc_dpu(pc_dpu)
     );
     
     control_unit CU(
@@ -76,6 +85,10 @@ module r_type_top(
         .write_reg(write_reg),
         .lw(lw),
         .sw(sw),
+        .lui_c(lui),
+        .auipc_c(auipc),
+        .jal_c(jal_com_w),
+        .jalr_c(jalr_com_w),
         .beq(beq_cu),
         .bneq(bneq_cu),
         .blt(blt_cu),
@@ -89,9 +102,14 @@ module r_type_top(
         .clk(clk),
         .reset(reset),
         .instruction_code(instruction_code_to_dpu),
+        .pc_in(pc_dpu), 
         .write_reg(write_reg),
         .lw(lw),
         .sw(sw),
+        .lui_c_in(lui),
+        .auipc_c_in(auipc),
+        .jal_c_in(jal_com_w),
+        .jalr_c_in(jalr_com_w),
         .beq_c(beq_cu),
         .bneq_c(bneq_cu),
         .blt_c(blt_cu),
@@ -105,8 +123,8 @@ module r_type_top(
         .bge_out(bge_if),
         .bltu_out(bltu_if),
         .bgeu_out(bgeu_if),
-        .branch_imm_addr(imm_target_w)
-        
-    );
+        .branch_imm_addr(imm_target_w),
+        .jump_pc(jump_pc_w)
+        );
         
 endmodule

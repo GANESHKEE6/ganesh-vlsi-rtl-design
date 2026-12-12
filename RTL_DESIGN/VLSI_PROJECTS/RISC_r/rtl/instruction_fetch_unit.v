@@ -29,17 +29,28 @@ module instruction_fetch_unit(
     input bge , 
     input bltu , 
     input bgeu , 
+    input jal , 
+    input jalr ,
     input [ 31 : 0 ] imm_addr ,
-    output reg [ 31 : 0 ] pc 
+    input [ 31 : 0 ] jump_imm ,
+    output reg [ 31 : 0 ] pc ,
+    output [ 31 : 0 ] pc_dpu 
     );
     
     always @ ( posedge clk )
     begin 
         if( reset == 1 ) 
             pc <= 32'b0 ; 
-        else if ( beq == 0 && bneq == 0 && blt == 0 && bge == 0 && bltu == 0 && bgeu == 0 ) 
-            pc <= pc + 4 ; 
+            
+        else if ( jal || jalr ) 
+            pc <= jump_imm ;
+     
         else if( beq == 1 || bneq == 1 || blt == 1 || bge == 1 || bltu == 1 || bgeu == 1 ) 
             pc <= pc + imm_addr ; 
+            
+        else if ( beq == 0 && bneq == 0 && blt == 0 && bge == 0 && bltu == 0 && bgeu == 0 ) 
+            pc <= pc + 4 ; 
      end
+     
+     assign pc_dpu = pc ;
 endmodule

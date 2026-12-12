@@ -24,7 +24,8 @@ module control_unit(
     input reset ,
     input [ 31 : 0 ] instruction_to_cu,
     output reg write_reg ,
-    output reg lw, sw ,
+    output reg lw, sw , lui_c , auipc_c , 
+    output reg jal_c , jalr_c ,
     output reg beq , bneq , blt , bge , bltu , bgeu ,
     output reg [ 5 : 0 ] alu_control  
     
@@ -53,6 +54,11 @@ module control_unit(
         bge = 1'b0 ;
         bltu = 1'b0 ; 
         bgeu = 1'b0 ;
+        lui_c = 1'b0 ;
+        auipc_c = 1'b0 ;
+        jal_c = 1'b0 ; 
+        jalr_c = 1'b0 ;
+        
         /////////////////////////////////////
         //////////R- type instructios////////
         ///////////////////////////////////// 
@@ -164,7 +170,7 @@ module control_unit(
             if(funct7 == 7'b0000_000)
                 alu_control = 6'b010_010 ; // SRLI
             else if(funct7 == 7'b0100_000)
-                alu_control = 7'b010_011 ; // SRAI
+                alu_control = 6'b010_011 ; // SRAI
         end
      default : 
         begin 
@@ -299,8 +305,41 @@ module control_unit(
      default : alu_control = 6'b000_000 ; 
      endcase 
      end
+     
+     else if( opcode == 7'b011_0111 )
+     begin
+        write_reg = 1'b1 ;
+        lui_c = 1'b1 ;
+        alu_control = 6'b100_010 ; // lui 
+     end 
+     else if( opcode == 7'b001_0111 )
+     begin 
+        write_reg = 1'b1 ; 
+        auipc_c = 1'b1 ;
+        alu_control = 6'b100_011 ; // auipc 
+     end
+     //////////////////////////////////////
+     /////jal instrcution decoding ////////
+     
+     else if( opcode == 7'b110_1111)
+     begin   
+        jal_c = 1'b1 ;
+        jalr_c = 1'b0 ; 
+        write_reg = 1'b1 ;
+        alu_control = 6'b100_100 ; // jal 
      end
      
+     else if ( opcode == 7'b110_0111)
+     begin 
+     if( funct3 == 3'b000 ) 
+     begin 
+        jalr_c = 1'b1 ; 
+        jal_c = 1'b0 ;
+        write_reg = 1'b1 ;
+        alu_control = 6'b100_101 ; // jalr
+     end
+     end
+     end
      
   
 endmodule

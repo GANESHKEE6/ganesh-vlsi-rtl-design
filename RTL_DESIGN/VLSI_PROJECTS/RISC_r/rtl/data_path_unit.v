@@ -24,8 +24,9 @@ module data_path_unit(
     input clk , 
     input reset , 
     input [ 31 : 0 ] instruction_code ,
+    input [ 31 : 0 ] pc_in ,
     input write_reg ,
-    input lw , sw ,
+    input lw , sw , lui_c_in , auipc_c_in , jal_c_in , jalr_c_in ,
     input beq_c , bneq_c , blt_c , bge_c , bltu_c , bgeu_c , 
     input [ 5 : 0 ] alu_control ,
     output  beq_out ,
@@ -34,7 +35,8 @@ module data_path_unit(
     output  bge_out , 
     output  bltu_out ,
     output  bgeu_out , 
-    output [ 31 : 0 ] branch_imm_addr  // sign extended immediate address for branch instruction
+    output [ 31 : 0 ] branch_imm_addr ,  // sign extended immediate address for branch instruction
+    output wire [ 31 : 0 ] jump_pc 
     );
     
     wire [4:0] rs2 ;
@@ -50,7 +52,12 @@ module data_path_unit(
     wire [ 31 : 0 ] alu_to_dm ;
     wire [ 31 : 0 ] dm_to_reg_data;
     wire [ 31 : 0 ] reg_to_dm_data ;
+    wire [ 31 : 0 ] lui_imm ;
+    wire [ 31 : 0 ] pc_to_alu ;
     wire [ 2 : 0 ] dm_control ;
+    wire [ 31 : 0 ] jal_offset ;
+    wire [ 31 : 0 ] jalr_offset ; 
+  
     
     assign rs1 = instruction_code[19:15];
     assign rs2 = instruction_code[24:20];
@@ -58,11 +65,15 @@ module data_path_unit(
     assign shamt = instruction_code[24:20];
     assign rd = instruction_code[11:7];
     assign imm_value_wire = instruction_code[31 : 20 ] ;
-    
+    assign lui_imm = { instruction_code[ 31 : 12 ] , 12'b0 } ;
+    //// i type immediate data 
     assign imm_data = { { 20 { instruction_code[31]}},instruction_code[ 31 : 20] } ;
+    /// store type immediate 
     assign imm_s = { { 20 { instruction_code[31]}} , instruction_code[31 : 25 ] , instruction_code[11:7]};
-    assign branch_imm_addr =
-    {{19{instruction_code[31]}}, instruction_code[31], instruction_code[7], instruction_code[30:25], instruction_code[11:8], 1'b0 };
+    assign branch_imm_addr = {{19{instruction_code[31]}}, instruction_code[31], instruction_code[7], instruction_code[30:25], instruction_code[11:8], 1'b0 };
+    // jal and jalr immediates 
+    assign jal_offset = { {11{instruction_code[31]}}, instruction_code[31]  , instruction_code[ 19 : 12 ] , instruction_code[20],instruction_code[30:21], 1'b0 } ;
+    assign jalr_offset = { {20{instruction_code[31]}} , instruction_code[31:20]  }  ;
     
     assign beq_out  = ( data_out_from_alu == 1 && beq_c == 1 ) ? 1'b1 : 1'b0 ;
     assign bneq_out = ( data_out_from_alu == 1 && bneq_c == 1 ) ? 1'b1 : 1'b0 ; 
@@ -70,6 +81,7 @@ module data_path_unit(
     assign bge_out = ( data_out_from_alu == 1 && bge_c == 1 ) ? 1'b1 : 1'b0 ; 
     assign bltu_out = ( data_out_from_alu == 1 && bltu_c == 1 ) ? 1'b1 : 1'b0 ;
     assign bgeu_out = ( data_out_from_alu == 1 && bgeu_c == 1 ) ? 1'b1 : 1'b0 ; 
+    assign pc_to_alu = pc_in ;
     
     
     arithemetic_logic_unit ALU(
@@ -78,9 +90,14 @@ module data_path_unit(
         .shamt(shamt),
         .imm_data(imm_data),
         .imm_s(imm_s),
+        .imm_lui(lui_imm),
+        .imm_jal(jal_offset),
+        .imm_jalr(jalr_offset),
+        .current_pc(pc_to_alu),
         .alu_control(alu_control),
         .result( data_out_from_alu),
-        .dm_addr(alu_to_dm)
+        .dm_addr(alu_to_dm),
+        .jump_pc(jump_pc)
     );
     
     register_file RFU(
@@ -89,6 +106,10 @@ module data_path_unit(
         .write_reg(write_reg),
         .lw(lw),
         .sw(sw),
+        .lui(lui_c_in),
+        .auipc(auipc_c_in),
+        .jal(jal_c_in),
+        .jalr(jalr_c_in),
         .rs2(rs2),
         .rs1(rs1),
         .rd(rd),
@@ -101,6 +122,7 @@ module data_path_unit(
     );
     
     data_memory_unit DMU(
+        .clk(clk),
         .reset(reset),
         .lw_control(lw),
         .sw_control(sw),

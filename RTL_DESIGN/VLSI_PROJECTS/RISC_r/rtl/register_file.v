@@ -24,18 +24,16 @@ module register_file(
     input clk , 
     input reset , 
     input write_reg ,
-    input lw , sw ,
+    input lw , sw , lui , auipc , jal  , jalr ,
     input [ 4 : 0 ] rs2 , 
     input [ 4 : 0 ]rs1 , 
     input [ 4 : 0 ] rd ,
     input[ 31 : 0 ]data_in ,
     input [ 31 : 0 ] data_from_dm ,
-    output reg [ 31 : 0 ] reg_to_dm ,
+    output  [ 31 : 0 ] reg_to_dm ,
     output [ 31 : 0 ] read_data_1  ,
     output  [ 31 : 0 ] read_data_2 
-
-   
-    
+ 
     );
     
     reg [ 31 : 0 ] mem [31 : 0 ] ;
@@ -54,19 +52,20 @@ module register_file(
         begin   
             if(lw)
                 mem[rd] <=data_from_dm ;
+            else if ( lui || auipc )
+                mem[rd] <= data_in ;
+            else if( jal || jalr ) 
+                mem[rd] <= data_in ;
             else
                 mem[rd] <= data_in ; 
         end
         
-        else if( !reset && write_reg == 1'b0 && sw )
-        begin  
-            reg_to_dm <= mem[rs2] ;
-        end
+        
             
     end
     
     assign read_data_1 = mem[rs1] ; 
     assign read_data_2 = mem[rs2] ; 
-    
+    assign reg_to_dm = ( rs2 == 0 ) ? 32'b0 : mem[rs2] ;
     
 endmodule
