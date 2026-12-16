@@ -50,7 +50,7 @@ rebuilding the bitstream**.
   complete in one clock cycle.
 * Supports the RV32I base integer instructions: R-type and I-type ALU ops, byte/half/word loads and
   stores, all six branches, `lui`, `auipc`, `jal` and `jalr`.
-* **Self-checking testbench** (38 checks) that runs in Icarus Verilog and in Vivado xsim.
+* **Self-checking testbench** (36 checks) that runs in Icarus Verilog and in Vivado xsim.
 * **SoC wrapper**: 4 KB instruction memory, 4 KB data RAM, LEDs, buttons, cycle and frame counters.
 * **HDMI text screen** (640x480 @ 60 Hz, 80x30 characters) with a hand-written DVI/TMDS transmitter
   (no vendor video IP).
@@ -73,7 +73,7 @@ rebuilding the bitstream**.
 │   ├── register_file.v
 │   ├── data_memory_unit.v
 │   ├── instruction_memory.v      #   test program used by the testbench
-│   └── tb/I_TOP_TB.v             #   self-checking testbench (38 checks)
+│   └── tb/I_TOP_TB.v             #   self-checking testbench (36 checks)
 ├── rtl/                          # the SoC that goes into the FPGA
 │   ├── pynq_riscv_top.v          #   SoC top: clocks, memory map, I/O, video, loader
 │   ├── rv32i_core_io.v           #   the core with memories moved outside
@@ -217,7 +217,7 @@ iverilog -g2012 -o tb.vvp r_type_top.v instruction_memory.v instruction_fetch_un
 vvp tb.vvp
 ```
 
-Expected end of the output: `ALL TESTS PASSED` (38 checks). In Vivado use `xvlog` / `xelab` / `xsim`
+Expected end of the output: `ALL TESTS PASSED` (36 checks). In Vivado use `xvlog` / `xelab` / `xsim`
 with the same file list, using paths relative to where you run the command.
 
 Simulate the whole SoC and the loader (about two minutes):
@@ -356,7 +356,7 @@ Screenshots from simulation are in `docs/`. Add photos of the real monitor next 
 
 | Check | Result |
 |---|---|
-| Core testbench `I_TOP_TB.v` (38 checks) | all pass, in Icarus Verilog and Vivado xsim |
+| Core testbench `I_TOP_TB.v` (36 checks) | all pass, in Icarus Verilog and Vivado xsim |
 | TMDS encoder (20,000 random bytes, control tokens, running disparity) | all decode correctly, disparity bounded |
 | SoC with loader, simulated | default demo runs, then `hello.c` is loaded at run time and appears on the dumped frame |
 | LED bring-up on hardware | LEDs count, buttons read |
