@@ -1,0 +1,11 @@
+out/
+build/
+*.elf
+*.bin
+*.ppm
+*.vvp
+*.hex
+sim/frame.png
+.Xil/
+*.jou
+*.log
